@@ -260,14 +260,23 @@ for tab in tabelle_nel_db:
     
     for col in colonne: # scorro tutte le colonne/attributi dalla tabella in cui mi trovo
         # per ogni colonna aggiungo una riga allo schema: col[1] è il nome della colonna, col[2] è il tipo
-        schema_righe.append(f"- attributo: '{col[1]}' (tipo: {col[2]})")
+        riga = f"- attributo: '{col[1]}' (tipo: {col[2]})"
         #per la colonna età nello schema sarebbe:   - attributo: 'eta' (tipo: INTEGER)
+
+          # se la colonna contiene testo o caratteri e ha pochi valori diversi (massimo 12) li scrivo, così l'agente usa il valore giusto
+          # (es. 'L'Aquila' e non 'Aquila'); è una delle modifche fatte fuori dalle prove su spider
+        if "TEXT" in col[2].upper() or "CHAR" in col[2].upper():
+            cursore_db.execute(f'SELECT DISTINCT "{col[1]}" FROM {nome_tabella} WHERE "{col[1]}" IS NOT NULL LIMIT 13;')
+            valori = [str(v[0]) for v in cursore_db.fetchall()]
+            if len(valori) <= 12:
+                riga += " valori possibili: " + ", ".join(valori)
+        schema_righe.append(riga)
 
     cursore_db.execute(f"PRAGMA foreign_key_list({nome_tabella});")
     for fk in cursore_db.fetchall():
         schema_righe.append(f"- collegamento: '{fk[3]}' si collega a '{fk[4]}' della tabella {fk[2]}")
-    schema_righe.append("") # questo serve a mettere degli apici "" , così da dividere le tabelle nel file txt e capire quando finisce una tabella e ne inizia un'altra.
-
+    schema_righe.append("") # questo serve a mettere degli apici " "  così da dividere le tabelle nel file txt e capire quando finisce una tabella e ne inizia un'altra
+    
 con_db.close()
 
 with open("db/schema.txt", "w", encoding="utf-8") as f: # f(file) è il nome accorciato di schema.txt
