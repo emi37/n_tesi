@@ -83,7 +83,7 @@ cursore_db.execute('''
         allarme_id INTEGER PRIMARY KEY AUTOINCREMENT,
         accesso_id INTEGER NOT NULL REFERENCES accessi(accesso_id),
         gravita TEXT NOT NULL COLLATE NOCASE,
-        gestito_da INTEGER REFERENCES utenti(id)
+        gestito INTEGER NOT NULL
     )
 ''')
 
@@ -209,16 +209,18 @@ accessi = [
 ]
 cursore_db.executemany("INSERT INTO accessi (utente_id, dispositivo_id, data_ora, riuscito, citta) VALUES (?, ?, ?, ?, ?)", accessi)
 
+# l'allarme lo può gestire solo il proprietario del dispositivo, quindi non serve salvare chi l'ha gestito
+# (si ricava da accessi -> dispositivi.proprietario_id), basta sapere se è stato gestito: 1 sì, 0 no
 allarmi = [
     (8, "media", 1),
     (9, "alta", 1),
-    (11, "alta", None),
-    (13, "media", 3),
-    (18, "bassa", None),
-    (20, "alta", 3),
-    (21, "media", None)
+    (11, "alta", 0),
+    (13, "media", 1),
+    (18, "bassa", 0),
+    (20, "alta", 1),
+    (21, "media", 0)
 ]
-cursore_db.executemany("INSERT INTO allarmi (accesso_id, gravita, gestito_da) VALUES (?, ?, ?)", allarmi)
+cursore_db.executemany("INSERT INTO allarmi (accesso_id, gravita, gestito) VALUES (?, ?, ?)", allarmi)
 con_db.commit()
 con_db.close() # chiude la connessione al db 
 

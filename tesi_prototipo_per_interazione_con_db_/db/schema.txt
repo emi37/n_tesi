@@ -31,6 +31,5 @@ Colonne della tabella:
 - attributo: 'allarme_id' (tipo: INTEGER)
 - attributo: 'accesso_id' (tipo: INTEGER)
 - attributo: 'gravita' (tipo: TEXT) valori possibili: media, alta, bassa
-- attributo: 'gestito_da' (tipo: INTEGER)
-- collegamento: 'gestito_da' si collega a 'id' della tabella utenti
+- attributo: 'gestito' (tipo: INTEGER)
 - collegamento: 'accesso_id' si collega a 'accesso_id' della tabella accessi
